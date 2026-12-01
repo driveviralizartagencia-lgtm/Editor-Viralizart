@@ -1,0 +1,6 @@
+*.ps1 text eol=crlf
+*.ttf binary
+*.otf binary
+*.png binary
+*.jpg binary
+*.mp4 binary

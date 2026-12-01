@@ -1,0 +1,9 @@
+# vídeos de trabalho nunca entram no repositório (só a vinheta das marcas)
+*.mp4
+*.mov
+*.MP4
+*.MOV
+*.wav
+!plugins/editor-video/marcas/*/vinheta/*.mp4
+Thumbs.db
+desktop.ini

@@ -1,0 +1,21 @@
+{
+  "nome": "HomeFit",
+  "fontes": {
+    "pequena": { "arquivo": "fontes/fonnts.com-Arame-Regular.ttf", "familia": "0Arame", "negrito": false },
+    "grande":  { "arquivo": "fontes/fonnts.com-Arame_Bold.ttf",    "familia": "Arame",  "negrito": true },
+    "selo":    { "arquivo": "fontes/RostunDisplay-Bold.ttf",       "familia": "Rostun Bold", "negrito": false }
+  },
+  "cores": {
+    "texto": "#FFFFFF",
+    "destaque": "#FFC500",
+    "marca": "#001947",
+    "risco": "#E53935"
+  },
+  "selo": { "fundo": "destaque", "texto": "marca" },
+  "cor_video": "cor-fitclub",
+  "vinheta": "vinheta/encerramento.mp4",
+  "logos": {
+    "fundo_claro": "logo/homefit logo.png",
+    "fundo_escuro": "logo/homefit logo 2.png"
+  }
+}

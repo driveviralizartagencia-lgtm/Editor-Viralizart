@@ -1,0 +1,1 @@
+﻿curves=all='0/0 0.12/0.08 0.5/0.5 0.82/0.80 1/0.93',eq=saturation=0.82:contrast=1.03,huesaturation=saturation=0.35:colors=b+m:strength=1,huesaturation=saturation=0.12:colors=r+y:strength=1,colorbalance=bs=0.04:gs=-0.01:rm=0.02:bh=0.02

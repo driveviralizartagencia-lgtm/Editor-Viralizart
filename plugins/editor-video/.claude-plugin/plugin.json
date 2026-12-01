@@ -1,0 +1,7 @@
+{
+  "name": "editor-video",
+  "version": "1.0.0",
+  "description": "Editor de vídeo por conversa: corte, correção de cor, lettering e vinheta no padrão da agência e de cada marca (Windows)",
+  "author": { "name": "Viralizart" },
+  "keywords": ["video", "edicao", "reels", "lettering", "ffmpeg", "whisper"]
+}

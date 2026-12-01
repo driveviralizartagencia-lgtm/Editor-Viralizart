@@ -1,0 +1,12 @@
+{
+  "name": "viralizart",
+  "description": "Ferramentas internas de edição de vídeo da agência",
+  "owner": { "name": "Viralizart" },
+  "plugins": [
+    {
+      "name": "editor-video",
+      "source": "./plugins/editor-video",
+      "description": "Editor de vídeo por conversa: corte, cor, lettering e vinheta no padrão da agência e de cada marca"
+    }
+  ]
+}
