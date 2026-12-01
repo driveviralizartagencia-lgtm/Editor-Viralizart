@@ -8,23 +8,18 @@ Plugin `editor-video` com três comandos:
 | `/editor-video:editar <marca> <vídeo>` | Edita no padrão da agência: corte, cor, lettering e vinheta, com aprovação dos cortes e dos letterings |
 | `/editor-video:nova-marca <nome>` | Cadastra um cliente novo (fontes, cores, logos, vinheta) |
 
-Requisitos: Windows 10/11, Claude Code (app desktop ou terminal), plano Claude Pro ou superior, ~3 GB livres, acesso de leitura a este repositório.
+Requisitos: Windows 10/11, app do Claude (aba Code), plano Claude Pro ou superior, ~3 GB livres.
 
 ## Instalar (cada editor, uma vez)
 
-1. **Acesso ao repositório.** Peça para ser adicionado ao repositório privado no GitHub. O Claude Code usa o login do Git da máquina. O jeito mais simples é instalar o GitHub CLI e entrar:
-   ```powershell
-   winget install --id GitHub.cli -e
-   gh auth login
-   gh auth setup-git
-   ```
-2. **Adicionar o catálogo e instalar o plugin.** Numa conversa do Claude Code, digite:
-   ```
-   /plugin marketplace add <usuario-ou-org>/<repositorio>
-   /plugin install editor-video@viralizart
-   ```
-   (No app desktop, depois de adicionar o catálogo uma vez, o plugin também aparece em **+ → Plugins → Browse plugins**.)
-3. **Configurar a máquina.** Ainda no Claude: `/editor-video:configurar` e aprove a instalação.
+**Jeito rápido:** abra o Claude → aba **Code** → cole o prompt de [INSTALAR.md](INSTALAR.md) e vá aprovando.
+
+**Jeito manual:** numa conversa do Claude Code, digite uma linha de cada vez:
+```
+/plugin marketplace add driveviralizartagencia-lgtm/Editor-Viralizart
+/plugin install editor-video@viralizart
+/editor-video:configurar
+```
 
 ## Usar
 
