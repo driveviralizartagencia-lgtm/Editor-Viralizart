@@ -60,7 +60,7 @@ Evite caracteres que a marca proíbe (ver `marca.md`, ex.: `%` na fonte do selo 
 **6. Gerar e finalizar.**
 `letterings.ps1 -Blocos "<blocos.json>" -Marca <Marca>` e depois
 `finalizar.ps1 -Corte "<previas\X-corte.mp4>" -Letterings "<blocos.ass>" -Marca <Marca>`.
-Abra a folha de quadros que o script indicar e **confira com os olhos**: texto centralizado e legível, nada cortado nas bordas, palavra certa no tempo certo, vinheta no fim. Se precisar, ajuste `blocos.json` e rode de novo os dois scripts.
+Abra a folha de quadros que o script indicar e **confira com os olhos**: texto centralizado, nada cortado nas bordas, palavra certa no tempo certo, vinheta no fim e — principalmente — **contraste do texto com o fundo em cada cena** (seção 4 do guia). Gere quadros extras recortados na área do texto se a folha não for suficiente. Texto claro sobre céu/parede clara: confirme que a marca tem `"contorno"` no `marca.json` (adicione a cor escura da marca se faltar) e regere; caixa da mesma cor do fundo: troque a cor só daquela linha. Se precisar, ajuste `blocos.json` e rode de novo os dois scripts.
 
 **7. Entregar.** Diga onde está o vídeo (`previas\...-final.mp4`), o resumo da conferência e a tabela final de letterings. Ajustes pedidos depois: mexa só no passo necessário (cortes → passo 3; texto → passo 5/6). Quando o editor aprovar, copie para `final\`.
 
@@ -68,4 +68,5 @@ Abra a folha de quadros que o script indicar e **confira com os olhos**: texto c
 - Nunca altere arquivos em `originais\`.
 - Nunca troque a fonte da marca por fonte do sistema; se a fonte não carregar, pare e avise.
 - Nunca ponha sombreado/vinheta colorida sobre a imagem.
+- Nunca entregue com texto sumindo no fundo: contraste conferido em todas as cenas, e diga ao editor quais cenas precisaram de ajuste.
 - Não diga que terminou sem ter conferido a saída dos scripts e a folha de quadros.

@@ -29,10 +29,21 @@ Referência: `exemplos/lettering-*.jpg`.
 - Blocos de 2 a 4 linhas, 1 bloco por ideia (~2–4 s). Não deixar o vídeo sem texto por mais de ~1 s enquanto ela fala.
 - Use selo para dado concreto/local/oferta ("NO CONDOMÍNIO", "RESULTADO", "LINK DA BIO"); use risco quando a fala desmonta uma crença ("é só comprar equipamentos").
 
-## 4. Encerramento
+## 4. Contraste do texto com o fundo (obrigatório)
+Aprendido no BrasTur R01: texto branco sumia no céu claro.
+- **Antes de renderizar, confira o fundo atrás de cada bloco de texto, cena por cena.** Céu claro, parede branca, areia, neblina e luz estourada são os casos de risco.
+- **Texto claro sobre fundo claro nunca vai só com sombra suave.** Correção padrão, nesta ordem:
+  1. **Contorno fino (2–4 px) na cor escura da marca** (`"contorno"` no `marca.json`) + **sombra preta forte**.
+  2. Se ainda não ler: sombra maior ou escurecer levemente o fundo **só atrás do texto** (nunca sombreado colorido na tela inteira).
+- **Caixa de destaque com cor parecida com o fundo** (ex.: azul-clara sobre céu azul): troque **só naquela cena** pela cor escura da marca (`"cor": "marca"` na linha do selo, ou ajuste no ASS).
+- **Logo** sobre fundo claro: versão que contrasta ou sombra suave por baixo.
+- **Não inverter a paleta como primeira solução** (texto escuro em caixa branca foi testado e rejeitado): mantenha as cores da marca e resolva com contorno e sombra.
+- Na entrega, diga que conferiu o contraste em todas as cenas e quais precisaram de ajuste.
+
+## 5. Encerramento
 - Vinheta da marca colada no fim (`marcas/<marca>/<vinheta>`), corte seco.
 
-## 5. Aprovações (sempre)
+## 6. Aprovações (sempre)
 1. Lista de cortes → espera ok antes de cortar (a não ser que o editor peça teste direto).
 2. Tabela de blocos de lettering (tempo | fala | lettering) → espera ok antes de renderizar.
 3. Entrega em `previas/` com a conferência (duração imagem = som, volume, folha de quadros).

@@ -65,6 +65,10 @@ $BG = [math]::Round(88 * $esc / $cal.grande.caixa)
 $SE = [math]::Round(31 * $esc / $cal.selo.caixa)
 $CX = [math]::Round($Largura / 2); $MAXW = 0.88 * $Largura; $TOPCAP = [math]::Round($Topo * $Altura)
 $cT = Get-Cor 'texto'; $corFundoSelo = Get-Cor $m.selo.fundo; $corTextoSelo = Get-Cor $m.selo.texto; $corRisco = Get-Cor 'risco'
+# contraste: se a marca define "contorno", o texto ganha contorno fino nessa cor (guia, seção 4)
+$temContorno = [bool]$m.cores.contorno
+$corContorno = if ($temContorno) { (ConvertTo-CorAss $m.cores.contorno).TrimEnd('&') } else { '&H00000000' }
+$espContorno = if ($temContorno) { [math]::Round(3 * $esc, 1) } else { 0 }
 $mov = [math]::Round(70 * $esc)
 
 $ev = @()
@@ -76,14 +80,14 @@ foreach ($b in $bl) {
     $top = if ($null -eq $cur) { $TOPCAP } else { $cur + $gap }
     if ($k -eq 'p') {
       $y = [math]::Round($top - $cal.pequena.topo*$SM)
-      $ev += "Dialogue: 3,$s0,$en,Peq,,0,0,0,,{\an8\pos($($CX+2),$($y+3))\1c&H000000&\1a&H80&\blur5\fad(110,130)}$tx"
+      $ev += "Dialogue: 3,$s0,$en,Peq,,0,0,0,,{\an8\pos($($CX+2),$($y+3))\1c&H000000&\1a&H80&\3c&H000000&\3a&H80&\blur5\fad(110,130)}$tx"
       $ev += "Dialogue: 4,$s0,$en,Peq,,0,0,0,,{\an8\pos($CX,$y)\1c$c\fad(110,130)}$tx"
       $cur = $top + $cal.pequena.caixa*$SM
     } elseif ($k -eq 'g') {
       $sz = $BG; $w = Get-Largura 'grande' $tx $sz
       if ($w -gt $MAXW) { $sz = [math]::Floor($sz*$MAXW/$w); $w = Get-Largura 'grande' $tx $sz }
       $y = [math]::Round($top - $cal.grande.topo*$sz)
-      $ev += "Dialogue: 3,$s0,$en,Grande,,0,0,0,,{\an8\move($($CX-$mov+2),$($y+6),$($CX+2),$($y+6),0,130)\fs$sz\1c&H000000&\1a&H88&\blur10\fad(90,130)}$tx"
+      $ev += "Dialogue: 3,$s0,$en,Grande,,0,0,0,,{\an8\move($($CX-$mov+2),$($y+6),$($CX+2),$($y+6),0,130)\fs$sz\1c&H000000&\1a&H88&\3c&H000000&\3a&H88&\blur10\fad(90,130)}$tx"
       $ev += "Dialogue: 4,$s0,$en,Grande,,0,0,0,,{\an8\move($($CX-$mov),$y,$CX,$y,0,130)\fs$sz\1c$c\fad(90,130)\blur12\t(0,130,\blur0)}$tx"
       $geo += ,@($top, ($cal.grande.caixa*$sz), $w)
       $cur = $top + $cal.grande.caixa*$sz
@@ -113,8 +117,8 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Peq,$($fp.familia),$SM,$cT,$cT,&H00000000,&H00000000,$(& $nb $fp),0,0,0,100,100,2,0,1,0,0,8,20,20,20,1
-Style: Grande,$($fg.familia),$BG,$cT,$cT,&H00000000,&H00000000,$(& $nb $fg),0,0,0,100,100,0,0,1,0,0,8,20,20,20,1
+Style: Peq,$($fp.familia),$SM,$cT,$cT,$corContorno,&H00000000,$(& $nb $fp),0,0,0,100,100,2,0,1,$espContorno,0,8,20,20,20,1
+Style: Grande,$($fg.familia),$BG,$cT,$cT,$corContorno,&H00000000,$(& $nb $fg),0,0,0,100,100,0,0,1,$espContorno,0,8,20,20,20,1
 Style: Selo,$($fs.familia),$SE,$corTextoSelo,$corTextoSelo,&H00000000,&H00000000,$(& $nb $fs),0,0,0,100,100,1,0,1,0,0,8,20,20,20,1
 
 [Events]
