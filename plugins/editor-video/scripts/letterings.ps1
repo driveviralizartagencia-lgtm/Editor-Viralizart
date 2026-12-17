@@ -10,7 +10,8 @@
 # ]
 # tipo: p = linha pequena | g = palavra grande (entra deslizando) | s = selo (caixa que abre como cortina)
 # cor: texto (padrão) | destaque | marca | #RRGGBB      risco: corta da grande nº "de" até a nº "ate" (contando só as grandes do bloco)
-param([Parameter(Mandatory)][string]$Blocos, [Parameter(Mandatory)][string]$Marca, [string]$Saida, [double]$Topo = 0.583, [int]$Largura = 1080, [int]$Altura = 1920)
+# -Motion 2 (padrão, aprovado no FitClub): entrada com desfoque + subida, destaque com "pop" e sublinhado que se desenha, saída do bloco deslizando p/ esquerda com desfoque
+param([Parameter(Mandatory)][string]$Blocos, [Parameter(Mandatory)][string]$Marca, [string]$Saida, [double]$Topo = 0.583, [int]$Largura = 1080, [int]$Altura = 1920, [ValidateSet(1,2)][int]$Motion = 2)
 . "$PSScriptRoot\comum.ps1"; $null = Find-Ffmpeg
 $m = Get-Marca $Marca
 $bl = Get-Content $Blocos -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -63,6 +64,8 @@ $esc = $Largura / 1080.0
 $SM = [math]::Round(29 * $esc / $cal.pequena.caixa)
 $BG = [math]::Round(88 * $esc / $cal.grande.caixa)
 $SE = [math]::Round(31 * $esc / $cal.selo.caixa)
+# fontes condensadas pedem tamanho maior: "tamanhos" opcional no marca.json multiplica cada tipo (ex.: {"grande":1.25,"selo":1.4})
+if ($m.tamanhos) { if ($m.tamanhos.pequena) { $SM = [math]::Round($SM*$m.tamanhos.pequena) }; if ($m.tamanhos.grande) { $BG = [math]::Round($BG*$m.tamanhos.grande) }; if ($m.tamanhos.selo) { $SE = [math]::Round($SE*$m.tamanhos.selo) } }
 $CX = [math]::Round($Largura / 2); $MAXW = 0.88 * $Largura; $TOPCAP = [math]::Round($Topo * $Altura)
 $cT = Get-Cor 'texto'; $corFundoSelo = Get-Cor $m.selo.fundo; $corTextoSelo = Get-Cor $m.selo.texto; $corRisco = Get-Cor 'risco'
 # contraste: se a marca define "contorno", o texto ganha contorno fino nessa cor (guia, seção 4)
@@ -72,7 +75,67 @@ $espContorno = if ($temContorno) { [math]::Round(3 * $esc, 1) } else { 0 }
 $mov = [math]::Round(70 * $esc)
 
 $ev = @()
-foreach ($b in $bl) {
+# ---------- Motion 2 ----------
+if ($Motion -eq 2) {
+  $SAI = 0.24; $dx = [math]::Round(90 * $esc); $sobe = [math]::Round(26 * $esc); $corDest = Get-Cor 'destaque'
+  $sombra = "\1c&H000000&\1a&H50&\3c&H000000&\3a&H50&\bord$([math]::Round(4*$esc))\blur9"
+  # um elemento = entrada/permanência até (fim-SAI) + saída deslizando; $ent recebe as tags de entrada, $x,$y a posição final
+  function Add-El($lay, $st, $fim, $sty, $x, $y, $ent, $extra, $txt, [switch]$Desenho) {
+    $e = [math]::Max($st + 0.05, $fim - $SAI)
+    $script:ev += "Dialogue: $lay,$(Format-TempoAss $st),$(Format-TempoAss $e),$sty,,0,0,0,,{\an$(if($Desenho){7}else{8})$ent$extra}$txt"
+    $mv = "\move($x,$y,$($x-$dx),$y,0,$([int]($SAI*1000)))"
+    $script:ev += "Dialogue: $lay,$(Format-TempoAss $e),$(Format-TempoAss $fim),$sty,,0,0,0,,{\an$(if($Desenho){7}else{8})$mv$extra\t(0,$([int]($SAI*1000)),\blur10)\fad(0,$([int]($SAI*1000)))}$txt"
+  }
+  foreach ($b in $bl) {
+    $cur = $null; $prev = ''; $geo = @(); $fim = [double]$b.fim
+    foreach ($l in $b.linhas) {
+      $st = [double]$l.t; $k = $l.tipo; $tx = $l.texto.ToUpper(); $c = Get-Cor $l.cor; $ehDest = ($l.cor -eq 'destaque')
+      $gap = if ($null -eq $cur) { 0 } elseif ($prev -eq 'p') { 16*$esc } elseif ($k -eq 'g' -and $prev -eq 'g') { 14*$esc } else { 20*$esc }
+      $top = if ($null -eq $cur) { $TOPCAP } else { $cur + $gap }
+      if ($k -eq 'p') {
+        $y = [math]::Round($top - $cal.pequena.topo*$SM)
+        $in = { param($xx,$yy) "\move($xx,$($yy+$sobe),$xx,$yy,0,260)\blur6\t(0,260,0.5,\blur0)\fad(160,0)" }
+        Add-El 3 $st $fim 'Peq' ($CX+4) ($y+6) (& $in ($CX+4) ($y+6)) $sombra $tx
+        Add-El 4 $st $fim 'Peq' $CX $y (& $in $CX $y) "\1c$c" $tx
+        $cur = $top + $cal.pequena.caixa*$SM
+      } elseif ($k -eq 'g') {
+        $sz = $BG; $w = Get-Largura 'grande' $tx $sz
+        if ($w -gt $MAXW) { $sz = [math]::Floor($sz*$MAXW/$w); $w = Get-Largura 'grande' $tx $sz }
+        $y = [math]::Round($top - $cal.grande.topo*$sz); $esc0 = if ($ehDest) { 118 } else { 106 }
+        $in = { param($xx,$yy) "\move($xx,$($yy+[math]::Round($sobe*1.4)),$xx,$yy,0,300)\fscx$esc0\fscy$esc0\blur12\t(0,300,0.45,\fscx100\fscy100\blur0)\fad(140,0)" }
+        Add-El 3 $st $fim 'Grande' ($CX+4) ($y+8) (& $in ($CX+4) ($y+8)) "\fs$sz$sombra" $tx
+        Add-El 4 $st $fim 'Grande' $CX $y (& $in $CX $y) "\fs$sz\1c$c" $tx
+        $capH = $cal.grande.caixa*$sz
+        if ($ehDest) {  # sublinhado que se desenha da esquerda p/ direita
+          $ux1 = [math]::Round($CX - $w/2); $ux2 = [math]::Round($CX + $w/2); $uy1 = [math]::Round($top + $capH + 12*$esc); $uy2 = $uy1 + [math]::Round(8*$esc)
+          $us = $st + 0.22
+          Add-El 3 $us $fim 'Peq' 4 7 "\pos(4,7)\clip($ux1,0,$ux1,$Altura)\t(0,280,0.5,\clip($ux1,0,$($ux2+4),$Altura))" "\bord0\1c&H000000&\1a&H60&\blur6" "{\p1}m $ux1 $uy1 l $ux2 $uy1 l $ux2 $uy2 l $ux1 $uy2{\p0}" -Desenho
+          Add-El 4 $us $fim 'Peq' 0 0 "\pos(0,0)\clip($ux1,0,$ux1,$Altura)\t(0,280,0.5,\clip($ux1,0,$ux2,$Altura))" "\bord$([math]::Round(2*$esc))\shad0\1c$corDest" "{\p1}m $ux1 $uy1 l $ux2 $uy1 l $ux2 $uy2 l $ux1 $uy2{\p0}" -Desenho
+          $capH += 22*$esc
+        }
+        $geo += ,@($top, ($cal.grande.caixa*$sz), $w)
+        $cur = $top + $capH
+      } elseif ($k -eq 's') {
+        $w = Get-Largura 'selo' $tx $SE; $padx = 22*$esc; $pady = 14*$esc; $cap = $cal.selo.caixa*$SE
+        $x1 = [math]::Round($CX - $w/2 - $padx); $x2 = [math]::Round($CX + $w/2 + $padx); $y1 = [math]::Round($top); $y2 = [math]::Round($top + $cap + 2*$pady)
+        $box = "{\p1}m $x1 $y1 l $x2 $y1 l $x2 $y2 l $x1 $y2{\p0}"
+        Add-El 3 $st $fim 'Peq' 5 8 "\pos(5,8)\clip($x1,0,$x1,$Altura)\t(0,220,0.5,\clip($x1,0,$($x2+5),$Altura))" "\bord0\1c&H000000&\1a&H60&\blur8" $box -Desenho
+        Add-El 4 $st $fim 'Peq' 0 0 "\pos(0,0)\clip($x1,0,$x1,$Altura)\t(0,220,0.5,\clip($x1,0,$x2,$Altura))" "\bord0\shad0\1c$corFundoSelo" $box -Desenho
+        $ys = [math]::Round($y1 + $pady - $cal.selo.topo*$SE)
+        Add-El 5 ($st+0.14) $fim 'Selo' $CX $ys "\move($($CX-[math]::Round(30*$esc)),$ys,$CX,$ys,0,220)\blur6\t(0,220,0.5,\blur0)\fad(120,0)" "\1c$(if ($l.cor) { $c } else { $corTextoSelo })" $tx
+        $cur = $y2
+      } else { throw "Tipo de linha desconhecido: '$k' (use p, g ou s)" }
+      $prev = $k
+    }
+    if ($b.risco) {
+      $r = $b.risco; $a = $geo[[int]$r.de-1]; $z = $geo[[int]$r.ate-1]; $wmax = [math]::Max($a[2],$z[2]) + 70*$esc
+      $xa = [math]::Round($CX - $wmax/2); $xb = [math]::Round($CX + $wmax/2); $ya = [math]::Round($z[0] + $z[1]*0.7); $yb = [math]::Round($a[0] + $a[1]*0.3); $esp = [math]::Round(14*$esc)
+      Add-El 6 ([double]$r.t) $fim 'Peq' 0 0 "\pos(0,0)\clip($xa,0,$xa,$Altura)\t(0,200,0.5,\clip($xa,0,$xb,$Altura))" "\1c$corRisco\bord0\shad0" "{\p1}m $xa $ya l $xb $yb l $xb $($yb+$esp) l $xa $($ya+$esp){\p0}" -Desenho
+    }
+  }
+}
+# ---------- Motion 1 (antigo, aprovado no C5141): -Motion 1 ----------
+foreach ($b in $(if ($Motion -eq 1) { $bl } else { @() })) {
   $cur = $null; $prev = ''; $geo = @(); $en = Format-TempoAss $b.fim
   foreach ($l in $b.linhas) {
     $st = [double]$l.t; $k = $l.tipo; $tx = $l.texto.ToUpper(); $c = Get-Cor $l.cor; $s0 = Format-TempoAss $st

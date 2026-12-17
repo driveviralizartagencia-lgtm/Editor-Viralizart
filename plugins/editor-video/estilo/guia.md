@@ -24,7 +24,14 @@ Referência: `exemplos/lettering-*.jpg`.
 - Estrutura: **linha pequena** (fonte "pequena" da marca, espaçada) em cima → **palavras grandes** (fonte "grande") embaixo, **entrelinha bem apertada**. Pode ter linha pequena entre ou abaixo das grandes.
 - Grandes ocupam até ~88% da largura; palavras longas diminuem para caber.
 - Cores: texto branco + **palavra-chave na cor de destaque** da marca (normalmente a última linha grande do bloco). No máximo 1–2 linhas destacadas por bloco.
-- Entradas: pequena = fade rápido; grande = desliza da esquerda com desfoque; **selo** = caixa na cor de destaque que abre como cortina e depois o texto na cor da marca aparece; **risco vermelho** diagonal para negar uma ideia (mito → verdade).
+- **Motion (padrão desde o FitClub, 12/2026)** — movimento suave, sem trancos:
+  - toda linha entra **desfocada → nítida subindo um pouco**; a grande vem levemente maior e assenta no tamanho;
+  - **palavra-chave** (cor de destaque) entra com "pop" maior e ganha um **sublinhado na cor de destaque que se desenha** da esquerda para a direita;
+  - **selo** = caixa na cor de destaque que abre como cortina, e o texto desliza para dentro;
+  - **risco vermelho** diagonal para negar uma ideia (mito → verdade);
+  - quando a ideia acaba, o **bloco inteiro sai deslizando para a esquerda com desfoque** (não some seco).
+  - O motion antigo (grande deslizando da esquerda, saída seca) continua disponível com `-Motion 1`.
+- Fonte condensada (ex.: Anton) fica pequena no tamanho padrão: use `"tamanhos"` no `marca.json` (ex.: `{"pequena":1.1,"grande":1.3,"selo":1.45}`).
 - Sombra preta suave nas letras, sem caixa atrás do texto.
 - Blocos de 2 a 4 linhas, 1 bloco por ideia (~2–4 s). Não deixar o vídeo sem texto por mais de ~1 s enquanto ela fala.
 - Use selo para dado concreto/local/oferta ("NO CONDOMÍNIO", "RESULTADO", "LINK DA BIO"); use risco quando a fala desmonta uma crença ("é só comprar equipamentos").
